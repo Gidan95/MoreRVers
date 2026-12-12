@@ -1,6 +1,6 @@
 # MoreRVers - Multiplayer Expansion Mod for RV There Yet?
 
-![Version](https://img.shields.io/badge/version-1.1.0-blue)
+![Version](https://img.shields.io/badge/version-1.1.1-blue)
 ![Game](https://img.shields.io/badge/game-RV%20There%20Yet%3F-orange)
 ![Modloader](https://img.shields.io/badge/modloader-UE4SS-purple)
 
@@ -125,10 +125,16 @@ Successful installation can be verified by checking the UE4SS console (or `ue4ss
 ```
 [MoreRVers] [INFO] MaxPlayers 4 -> 8 (startup) GameSession /Script/Engine.Default__GameSession
 [MoreRVers] [INFO] Session cap is now 8 players
-[MoreRVers] [INFO] v1.1.0 loaded. Target MaxPlayers = 8 (F10 = status)
+[MoreRVers] [INFO] v1.1.1 loaded. Target MaxPlayers = 8 (F9 = status)
 ```
 
-Press **F10** in game (or type `morervers` in the UE4SS console) to print the current cap values.
+To check the current limit while hosting a game, do either of these:
+
+- Open the in-game console (**F10**, or the `>` bar) and type `morervers`. The values print right there.
+- Press **F9**, then read the UE4SS console window or `ue4ss\UE4SS.log`.
+
+(F10 only opens the game's own console; it does not print anything by itself.)
+
 `Default__GameSession.MaxPlayers` is the value the game enforces.
 
 ## How it works
@@ -152,10 +158,10 @@ the cap on every session spawn, game-mode init and map load. If a level sets
 
 ### Player limit remains at 4
 
-- Make sure you are on a build for game 1.4 or newer (mod v1.1.0+)
+- Make sure you are on a build for game 1.4 or newer (mod v1.1.0 or newer)
 - On Linux/Proton, check the `WINEDLLOVERRIDES` launch option above
 
-- Press F10 in game and check that `Default__GameSession.MaxPlayers` shows your configured value
+- Host a game, run `morervers` in the in-game console (or press F9 and read `UE4SS.log`) and check that `Default__GameSession.MaxPlayers` shows your configured value
 - Test with `MaxPlayers = 1` to verify mod functionality
 - Review `UE4SS-settings.ini` to ensure Lua scripting is enabled
 
@@ -169,7 +175,7 @@ the cap on every session spawn, game-mode init and map load. If a level sets
 
 Bug reports and feature suggestions can be submitted via [GitHub Issues](https://github.com/Gidan95/MoreRVers/issues) on this fork. Pull requests are welcome.
 
-When a game update breaks the mod, include `ue4ss\UE4SS.log` and the output of pressing **F10** in a hosted session.
+When a game update breaks the mod, include `ue4ss\UE4SS.log` and the output of `morervers` (or F9) from a hosted session.
 
 ## License
 
@@ -178,6 +184,6 @@ MIT License. See LICENSE file for details.
 ## Credits
 
 - **[alex-nardozzi](https://github.com/alex-nardozzi)** - original MoreRVers mod (this fork is based on v1.0.1)
-- **Gidan95** - game 1.4 update (v1.1.0)
+- **Gidan95** - game 1.4 update (v1.1.x)
 - **UE4SS Team** - Unreal Engine modding framework
 - **RV There Yet? Community** - Testing and feedback

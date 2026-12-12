@@ -16,7 +16,7 @@
 --   Levels can also carry ARGWorldSettings.MaxPlayersOverride (0 = no override).
 --   If a level sets it below the target cap it is raised as well.
 
-local VERSION = "1.1.0"
+local VERSION = "1.1.1"
 local HARD_MAX = 24
 local DEFAULT_CAP = 8
 local SESSION_CDO_PATH = "/Script/Engine.Default__GameSession"
@@ -217,24 +217,31 @@ safe("register LoadMap hook", function()
 end)
 
 ----------------------------------------------------------------------------
--- Diagnostics: F10 in game, or "morervers" in the UE4SS console
+-- Diagnostics: type "morervers" in the in-game console (F10 opens it), or press F9
+-- and read the UE4SS window / UE4SS.log
+-- (F10 is taken by UE4SS's ConsoleEnablerMod, which opens the in-game console.)
 ----------------------------------------------------------------------------
 
-local function diagnostics()
-  log("INFO", "v" .. VERSION .. " target MaxPlayers = " .. CAP)
+-- Prints to the UE4SS log/window and, when given, to the console that ran the command.
+local function diagnostics(out)
+  local function say(level, msg)
+    log(level, msg)
+    if out then pcall(function() out:Log("[MoreRVers] " .. msg .. "\n") end) end
+  end
+  say("INFO", "v" .. VERSION .. " target MaxPlayers = " .. CAP)
   local cdo = StaticFindObject(SESSION_CDO_PATH)
   if is_valid(cdo) then
-    log("INFO", "Default__GameSession.MaxPlayers = " .. tostring(read_int(cdo, "MaxPlayers")) .. " (this is the enforced cap)")
+    say("INFO", "Default__GameSession.MaxPlayers = " .. tostring(read_int(cdo, "MaxPlayers")) .. " (this is the enforced cap)")
   else
-    log("WARN", "Default__GameSession not found")
+    say("WARN", "Default__GameSession not found")
   end
   local sessions = FindAllOf("GameSession") or {}
   for _, s in ipairs(sessions) do
     if is_valid(s) then
-      log("INFO", "live MaxPlayers = " .. tostring(read_int(s, "MaxPlayers")) .. "  " .. name_of(s))
+      say("INFO", "live MaxPlayers = " .. tostring(read_int(s, "MaxPlayers")) .. "  " .. name_of(s))
     end
   end
-  if #sessions == 0 then log("INFO", "No live GameSession (host a game first)") end
+  if #sessions == 0 then say("INFO", "No live GameSession (host a game first)") end
   -- World partition creates one RGWorldSettings per streamed cell; only report real overrides.
   local total, overrides = 0, 0
   for _, ws in ipairs(FindAllOf("RGWorldSettings") or {}) do
@@ -243,18 +250,18 @@ local function diagnostics()
       local v = read_int(ws, "MaxPlayersOverride")
       if v and v > 0 then
         overrides = overrides + 1
-        log("INFO", "MaxPlayersOverride = " .. v .. "  " .. name_of(ws))
+        say("INFO", "MaxPlayersOverride = " .. v .. "  " .. name_of(ws))
       end
     end
   end
-  log("INFO", string.format("RGWorldSettings: %d found, %d with a MaxPlayersOverride", total, overrides))
+  say("INFO", string.format("RGWorldSettings: %d found, %d with a MaxPlayersOverride", total, overrides))
 end
 
-safe("register F10", function()
-  RegisterKeyBind(Key.F10, function()
+safe("register F9", function()
+  RegisterKeyBind(Key.F9, function()
     ExecuteInGameThread(function()
-      safe("F10", function()
-        patch_all("F10")
+      safe("F9", function()
+        patch_all("F9")
         diagnostics()
       end)
     end)
@@ -262,13 +269,13 @@ safe("register F10", function()
 end)
 
 safe("register console command", function()
-  RegisterConsoleCommandHandler("morervers", function()
+  RegisterConsoleCommandHandler("morervers", function(_, _, out)
     safe("console", function()
       patch_all("console")
-      diagnostics()
+      diagnostics(out)
     end)
     return true
   end)
 end)
 
-log("INFO", "v" .. VERSION .. " loaded. Target MaxPlayers = " .. CAP .. " (F10 = status)")
+log("INFO", "v" .. VERSION .. " loaded. Target MaxPlayers = " .. CAP .. " (F9 = status)")
